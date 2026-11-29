@@ -1,3 +1,9 @@
+---
+layout: post
+title: Give Claude Code access to Azure
+comments: true
+---
+
 Give Claude Code access to Azure. [why? value prop?] [how:] Claude Code <creds> offers a convenient way to let agents manage Azure resources without giving them credentials. One just needs the OAuth incantation -> <blog>
 
 Claude Code <creds> offers a convenient way to let agents manage Azure resources without giving them credentials. One just needs the OAuth incantation -> <blog>
