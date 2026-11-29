@@ -4,7 +4,9 @@ title: Give Claude Code access to Azure
 comments: true
 ---
 
-Coding agents get much more useful when they can act on cloud resources directly: provision infrastructure, run experiments, collect results, and iterate. Tasks like benchmarking and system design can then run end-to-end, for instance benchmarking Small Language Models across a range of Azure VM SKUs. Two questions come up: how to authenticate the agent without handing it credentials, and how to limit what it can do. [Claude Code on the web](https://code.claude.com/docs/en/claude-code-on-the-web) answers the first with [network secrets](https://code.claude.com/docs/en/cloud-environments#add-network-secrets): its agent proxy acquires [Microsoft Entra](https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra) access tokens and attaches them to requests to [Azure Resource Manager](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview) (ARM), so credentials never enter the agent's sandbox. [Azure RBAC](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview) and [Azure Policy](https://learn.microsoft.com/en-us/azure/governance/policy/overview) answer the second.
+Coding agents get much more useful when they can act on cloud resources directly: provision infrastructure, run experiments, collect results, and iterate. Tasks like benchmarking and system design can then run end-to-end, for instance benchmarking Small Language Models across a range of Azure VM SKUs like in repo [az-slm](https://github.com/mmaitre314/az-slm).
+
+Two challenges come up: how to have the agent authenticate without giving it credentials it could leak, and how to limit what it can do. [Claude Code](https://code.claude.com/docs/en/claude-code-on-the-web) answers the first with [network secrets](https://code.claude.com/docs/en/cloud-environments#add-network-secrets): its agent proxy acquires [Microsoft Entra](https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra) access tokens and attaches them to requests to [Azure Resource Manager](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview) (ARM), so credentials never enter the agent's sandbox. [Azure RBAC](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview) and [Azure Policy](https://learn.microsoft.com/en-us/azure/governance/policy/overview) answer the second.
 
 This post covers creating an Entra identity for Claude, sandboxing it, configuring the Claude Code environment, and testing access.
 
@@ -23,7 +25,7 @@ In the command output, note the tenant ID (`tenant`), client ID (`appId`), and c
 
 The role assignment confines Claude to the Resource Group: it can create, modify, and delete resources there, but cannot see anything else in the subscription.
 
-Prefer Contributor over [Owner](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged#owner). Both grant full control over the resources in the Resource Group, but Owner also allows granting roles to other identities. Claude could then hand out access to the Resource Group, for instance to a managed identity it creates or to other users in the tenant.
+Prefer Contributor over [Owner](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged#owner) unless the agent needs to assign permissions. Both grant full control over the resources in the Resource Group, but Owner also allows granting roles to other identities.
 
 Azure Policy further restricts what Claude can deploy. [Built-in policies](https://learn.microsoft.com/en-us/azure/governance/policy/samples/built-in-policies) such as 'Allowed locations', 'Allowed resource types', and 'Allowed virtual machine size SKUs' help keep costs in check. Assign them above the Resource Group, at the subscription or [management group](https://learn.microsoft.com/en-us/azure/governance/management-groups/overview) level, so Claude cannot remove them. For instance, run the following in Cloud Shell to limit VM sizes to an allow-list across the subscription (`cccc23c7-8427-4f53-ad12-b6a63eb452b3` is the ID of the 'Allowed virtual machine size SKUs' policy):
 
@@ -77,7 +79,3 @@ curl -s "https://management.azure.com/subscriptions/$AZURE_SUBSCRIPTION_ID/resou
 {% endhighlight %}
 
 Clients that require a token, such as the Azure SDKs, can be given a placeholder, which the proxy overwrites.
-
-# GitHub Repo
-
-A project built with this setup is at [github.com/mmaitre314/az-slm](https://github.com/mmaitre314/az-slm).
