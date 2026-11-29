@@ -4,6 +4,8 @@ title: Give Claude Code access to Azure
 comments: true
 ---
 
+
+
 Give Claude Code access to Azure. [why? value prop?] [how:] Claude Code <creds> offers a convenient way to let agents manage Azure resources without giving them credentials. One just needs the OAuth incantation -> <blog>
 
 Claude Code <creds> offers a convenient way to let agents manage Azure resources without giving them credentials. One just needs the OAuth incantation -> <blog>
@@ -16,6 +18,9 @@ Create an Entra identity for Claude -> Azure Shell https://shell.azure.com/
 ```bash
 az ad sp create-for-rbac
 ```
+
+In the environment menu of a Claude Code session, click 'New environment'
+
 
 Name: Azure ARM
 Credential type: OAuth 2.0 client credentials.
