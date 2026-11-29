@@ -42,7 +42,7 @@ In the environment menu of a Claude Code session, select 'New environment', pick
 - Token URL: `https://login.microsoftonline.com/<tenant-id>/oauth2/v2.0/token`, with `tenant` from the command output
 - Scopes: `https://management.azure.com/.default`
 
-![Claude Code network secret]({{ site.url }}/images/2026-11-29-claude-azure.png)
+<img src="{{ site.url }}/images/2026-11-29-claude-azure.png" alt="Claude Code network secret" style="width: 500px;"/>
 
 The agent proxy runs the [OAuth 2.0 client credentials flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow) against Entra and adds the resulting access token to requests to `management.azure.com` after they leave the session's VM. Neither the client secret nor the tokens enter the sandbox. Hosts with network secrets are reachable regardless of the environment's network access level, so `management.azure.com` does not need to be added to the allowed domains.
 
