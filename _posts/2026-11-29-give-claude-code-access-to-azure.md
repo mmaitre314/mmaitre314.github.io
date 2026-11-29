@@ -23,12 +23,12 @@ In the command output, note the tenant ID (`tenant`), client ID (`appId`), and c
 
 The role assignment confines Claude to the Resource Group: it can create, modify, and delete resources there, but cannot see anything else in the subscription.
 
-Prefer Contributor over [Owner](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged#owner). Both grant full control over the resources in the Resource Group, but Owner also allows granting roles to other identities. Claude could then hand out access to the Resource Group, for instance to a managed identity it creates or to other users in the tenant. Owner can also delete the policy assignments set up below.
+Prefer Contributor over [Owner](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged#owner). Both grant full control over the resources in the Resource Group, but Owner also allows granting roles to other identities. Claude could then hand out access to the Resource Group, for instance to a managed identity it creates or to other users in the tenant.
 
-Azure Policy further restricts what Claude can deploy within the Resource Group. [Built-in policies](https://learn.microsoft.com/en-us/azure/governance/policy/samples/built-in-policies) such as 'Allowed locations', 'Allowed resource types', and 'Allowed virtual machine size SKUs' help keep costs in check. For instance, run the following in Cloud Shell to limit VM sizes to an allow-list (`cccc23c7-8427-4f53-ad12-b6a63eb452b3` is the ID of the 'Allowed virtual machine size SKUs' policy):
+Azure Policy further restricts what Claude can deploy. [Built-in policies](https://learn.microsoft.com/en-us/azure/governance/policy/samples/built-in-policies) such as 'Allowed locations', 'Allowed resource types', and 'Allowed virtual machine size SKUs' help keep costs in check. Assign them above the Resource Group, at the subscription or [management group](https://learn.microsoft.com/en-us/azure/governance/management-groups/overview) level, so Claude cannot remove them. For instance, run the following in Cloud Shell to limit VM sizes to an allow-list across the subscription (`cccc23c7-8427-4f53-ad12-b6a63eb452b3` is the ID of the 'Allowed virtual machine size SKUs' policy):
 
 {% highlight bash %}
-az policy assignment create --name allowed-vm-skus --policy cccc23c7-8427-4f53-ad12-b6a63eb452b3 --scope /subscriptions/<subscription-id>/resourceGroups/<resource-group> --params '{"listOfAllowedSKUs": {"value": ["Standard_B2s", "Standard_D4s_v5"]}}'
+az policy assignment create --name allowed-vm-skus --policy cccc23c7-8427-4f53-ad12-b6a63eb452b3 --scope /subscriptions/<subscription-id> --params '{"listOfAllowedSKUs": {"value": ["Standard_B2s", "Standard_D4s_v5"]}}'
 {% endhighlight %}
 
 # Claude Code Environment
@@ -36,11 +36,13 @@ az policy assignment create --name allowed-vm-skus --policy cccc23c7-8427-4f53-a
 In the environment menu of a Claude Code session, select 'New environment', pick the repo to connect to, and create the environment. Then edit the newly-created environment and add a network secret with the following parameters:
 - Secret type: OAuth 2.0 client credentials
 - Allowed websites: `management.azure.com`
-- Client authentication: client secret
+- Client authentication: Client secret
 - Client ID: `appId` from the command output (the application/client ID, not to be confused with the application object ID, both of which are GUIDs)
 - Client secret: `password` from the command output
 - Token URL: `https://login.microsoftonline.com/<tenant-id>/oauth2/v2.0/token`, with `tenant` from the command output
 - Scopes: `https://management.azure.com/.default`
+
+![Claude Code network secret]({{ site.url }}/images/2026-11-29-claude-azure.png)
 
 The agent proxy runs the [OAuth 2.0 client credentials flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow) against Entra and adds the resulting access token to requests to `management.azure.com` after they leave the session's VM. Neither the client secret nor the tokens enter the sandbox. Hosts with network secrets are reachable regardless of the environment's network access level, so `management.azure.com` does not need to be added to the allowed domains.
 
