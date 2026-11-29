@@ -8,6 +8,8 @@ comments: true
 
 Give Claude Code access to Azure. [why? value prop?] [how:] Claude Code <creds> offers a convenient way to let agents manage Azure resources without giving them credentials. One just needs the OAuth incantation -> <blog>
 
+https://code.claude.com/docs/en/cloud-environments#add-network-secrets
+
 Claude Code <creds> offers a convenient way to let agents manage Azure resources without giving them credentials. One just needs the OAuth incantation -> <blog>
 automate benchmarking and system design
 
@@ -18,17 +20,20 @@ Create an Entra identity for Claude -> Azure Shell https://shell.azure.com/
 ```bash
 az ad sp create-for-rbac
 ```
+Note: tenant ID, client ID, app key
 
-In the environment menu of a Claude Code session, click 'New environment'
+Assign it an ARM RBAC role, for instance Owner on a Resource Group. Create Azure Policies to limit what the agent is allowed to do.
 
+In the environment menu of a Claude Code session, click 'New environment', select the repo to connect to, and create the environment.
 
-Name: Azure ARM
-Credential type: OAuth 2.0 client credentials.
-Allowed websites: management.azure.com
-Client ID: The app's Application (client) ID, not its Object ID.
-Client secret: The secret's Value, not its Secret ID.
-Token URL: https://login.microsoftonline.com/<tenant-id>/oauth2/v2.0/token
-Scopes: https://management.azure.com/.default
+Then edit the newly-created environment and add a network secret. Fill-in the form:
+- Secret type: OAuth 2.0 client credentials
+- Allowed websites: management.azure.com
+- Client authentication: client secret
+- Client ID: The application (client) ID (note: not to be confused with the application object ID, both of which are GUIDs)
+- Client secret: The secret's Value
+- Token URL: https://login.microsoftonline.com/<tenant-id>/oauth2/v2.0/token
+- Scopes: https://management.azure.com/.default
 
 Consider adding 'learn.microsoft.com' to allowed domains so Claude can read docs (ARM's management.azure.com is automatically added)
 
