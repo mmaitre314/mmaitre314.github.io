@@ -48,7 +48,7 @@ In the environment menu of a Claude Code session, select 'New environment', pick
 
 The agent proxy runs the [OAuth 2.0 client credentials flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow) against Entra and adds the resulting access token to requests to `management.azure.com` after they leave the session's VM. Neither the client secret nor the tokens enter the sandbox. Hosts with network secrets are reachable regardless of the environment's network access level, so `management.azure.com` does not need to be added to the allowed domains.
 
-In 'Network access', consider adding `learn.microsoft.com` to the allowed domains so Claude can read the Azure docs.
+In 'Network access', consider adding `learn.microsoft.com` to the allowed domains so Claude can read the Azure docs, and `prices.azure.com` so Claude can optimize cost.
 
 In 'Setup script', consider installing the [Bicep](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview) CLI so Claude can author infrastructure as code. Bicep files compile to ARM JSON templates (`bicep build`), which deploy through the ARM REST API without needing the Azure CLI:
 
